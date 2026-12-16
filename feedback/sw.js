@@ -1,5 +1,5 @@
-const CACHE='wertekompass-feedback-core-v5';
-const CORE=['./','./index.html','./manifest.webmanifest'];
+const CACHE='wertekompass-feedback-core-v6';
+const CORE=['./manifest.webmanifest'];
 
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)));
@@ -14,12 +14,27 @@ self.addEventListener('activate',event=>{
 });
 
 self.addEventListener('fetch',event=>{
+  if(event.request.method!=='GET') return;
   const url=new URL(event.request.url);
 
-  // content.json: network first, so central updates arrive immediately.
+  // HTML/navigation: always try network first. This prevents old app versions sticking in Safari.
+  if(event.request.mode==='navigate' || url.pathname.endsWith('/index.html')){
+    event.respondWith(
+      fetch(event.request,{cache:'no-store'})
+        .then(response=>{
+          const copy=response.clone();
+          caches.open(CACHE).then(c=>c.put('./index.html',copy));
+          return response;
+        })
+        .catch(()=>caches.match('./index.html').then(r=>r||caches.match('./')))
+    );
+    return;
+  }
+
+  // Central content: network first, fallback to cached content.
   if(url.pathname.endsWith('/content.json') || url.pathname.endsWith('content.json')){
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request,{cache:'no-store'})
         .then(response=>{
           const copy=response.clone();
           caches.open(CACHE).then(c=>c.put('./content.json',copy));
@@ -30,14 +45,12 @@ self.addEventListener('fetch',event=>{
     return;
   }
 
-  // App shell: cache first with network fallback.
-  if(event.request.method==='GET'){
-    event.respondWith(
-      caches.match(event.request).then(cached=>cached||fetch(event.request).then(response=>{
-        const copy=response.clone();
-        caches.open(CACHE).then(c=>c.put(event.request,copy));
-        return response;
-      }))
-    );
-  }
+  // Other static files: cache first, then network.
+  event.respondWith(
+    caches.match(event.request).then(cached=>cached||fetch(event.request).then(response=>{
+      const copy=response.clone();
+      caches.open(CACHE).then(c=>c.put(event.request,copy));
+      return response;
+    }))
+  );
 });

@@ -50,3 +50,9 @@ KORREKTUR V5
 - Der Entwurf bleibt auch nach Neuladen lokal sichtbar, solange die zentrale Version nicht geändert wurde.
 - Andere Geräte/iPads sehen weiterhin erst die veröffentlichte content.json.
 - Nach Veröffentlichung einer neuen content.json fällt die lokale Entwurfsansicht automatisch auf den neuen zentralen Stand zurück.
+
+
+KORREKTUR V6
+- Auf der Startseite steht sichtbar „App V6“.
+- „Speichern & Startseite“ speichert den lokalen Entwurf und zeigt ihn sofort.
+- HTML wird vom Service Worker künftig zuerst aus dem Netz geladen, damit Updates nicht in Safari hängen bleiben.

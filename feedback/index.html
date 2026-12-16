@@ -86,7 +86,7 @@ h1{font-size:clamp(34px,5vw,58px);line-height:1;margin:8px 0 6px}
 <section id="admin" class="view admin">
   <div class="panel">
     <div class="ahead">
-      <div><div class="eyebrow">ADMIN</div><h2>Inhalte verwalten</h2></div>
+      <div><div class="eyebrow">ADMIN · V6</div><h2>Inhalte verwalten</h2></div>
       <button id="close" class="close">✕</button>
     </div>
 
@@ -105,7 +105,7 @@ h1{font-size:clamp(34px,5vw,58px);line-height:1;margin:8px 0 6px}
     <div id="adminSections"></div>
 
     <div class="actions">
-      <button id="saveDraft" class="primary">Entwurf speichern</button>
+      <button id="saveDraft" class="primary">Speichern &amp; Startseite</button>
       <button id="preview" class="secondary">Vorschau</button>
       <button id="downloadJson" class="secondary">content.json herunterladen</button>
       <button id="syncNow" class="secondary">Jetzt zentral aktualisieren</button>
@@ -161,7 +161,7 @@ function wire(){
   $('homeBtn').onclick=renderHome;
   $('again').onclick=()=>cur&&play(cur);
   $('close').onclick=async()=>{await saveDraft(false);renderHome();};
-  $('saveDraft').onclick=saveDraft;
+  $('saveDraft').onclick=saveDraftAndHome;
   $('preview').onclick=previewDraft;
   $('downloadJson').onclick=downloadCentralJson;
   $('syncNow').onclick=syncNow;
@@ -231,7 +231,7 @@ function activeData(){
 function renderHome(){
   show('home');
   $('siteLabel').textContent=site;
-  const source=usingPreview?'Lokaler Entwurf – noch nicht veröffentlicht':('Stand: '+(central?.version||'unbekannt'));
+  const source=(usingPreview?'Lokaler Entwurf – noch nicht veröffentlicht':('Stand: '+(central?.version||'unbekannt')))+' · App V6';
   $('syncLabel').textContent=source;
   $('grid').innerHTML='';
   activeData().sections.forEach(s=>{
@@ -418,6 +418,11 @@ async function saveDraft(showMessage=true){
   await collectDraftFromForm();
   usingPreview=true;
   if(showMessage) $('status').textContent='Entwurf gespeichert. Auf diesem Gerät sofort sichtbar, aber noch nicht veröffentlicht.';
+}
+
+async function saveDraftAndHome(){
+  await saveDraft(false);
+  renderHome();
 }
 
 async function previewDraft(){
