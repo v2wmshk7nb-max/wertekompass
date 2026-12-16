@@ -146,6 +146,12 @@ async function init(){
   registerSW();
   central=await loadCentralContent();
   if(!central) central=defaultContent();
+  draft=await idbGet(DRAFT_KEY);
+  if(draft && draft.baseVersion===central.version){
+    usingPreview=true;
+  }else{
+    usingPreview=false;
+  }
   renderHome();
   wire();
 }
@@ -204,7 +210,8 @@ async function syncNow(){
   $('status').textContent='Prüfe zentrale Inhalte …';
   const before=central?.version;
   central=await loadCentralContent()||central;
-  usingPreview=false;
+  draft=await idbGet(DRAFT_KEY);
+  usingPreview=!!(draft && draft.baseVersion===central.version);
   const changed=before!==central?.version;
   $('status').textContent=changed?'Neue zentrale Inhalte geladen.':'Zentraler Stand ist aktuell.';
   renderAdmin();
@@ -224,7 +231,7 @@ function activeData(){
 function renderHome(){
   show('home');
   $('siteLabel').textContent=site;
-  const source=usingPreview?'Vorschau – noch nicht veröffentlicht':('Stand: '+(central?.version||'unbekannt'));
+  const source=usingPreview?'Lokaler Entwurf – noch nicht veröffentlicht':('Stand: '+(central?.version||'unbekannt'));
   $('syncLabel').textContent=source;
   $('grid').innerHTML='';
   activeData().sections.forEach(s=>{
@@ -386,7 +393,7 @@ function renderAdmin(){
       </div>`;
     $('adminSections').appendChild(d);
   });
-  $('status').textContent=usingPreview?'Vorschau aktiv. Änderungen sind noch nicht veröffentlicht.':'Entwurf wird automatisch auf diesem Gerät gespeichert.';
+  $('status').textContent=usingPreview?'Lokaler Entwurf aktiv. Änderungen sind auf diesem Gerät sichtbar, aber noch nicht veröffentlicht.':'Entwurf wird automatisch auf diesem Gerät gespeichert.';
   document.querySelectorAll('.asection input, .asection textarea').forEach(el=>{
     el.addEventListener('change',()=>saveDraft(false));
   });
@@ -409,7 +416,8 @@ async function collectDraftFromForm(){
 
 async function saveDraft(showMessage=true){
   await collectDraftFromForm();
-  if(showMessage) $('status').textContent='Entwurf gespeichert. Noch nicht veröffentlicht.';
+  usingPreview=true;
+  if(showMessage) $('status').textContent='Entwurf gespeichert. Auf diesem Gerät sofort sichtbar, aber noch nicht veröffentlicht.';
 }
 
 async function previewDraft(){

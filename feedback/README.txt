@@ -43,3 +43,10 @@ KORREKTUR V4
 - Beim Schließen des Admin-Bereichs wird der Entwurf automatisch gespeichert.
 - Ein gespeicherter Entwurf ist noch NICHT veröffentlicht.
 - Veröffentlicht wird weiterhin durch „content.json herunterladen“ und Ersetzen der Datei im GitHub-Ordner feedback.
+
+
+KORREKTUR V5
+- Ein gespeicherter Entwurf wird auf dem Gerät, auf dem er erstellt wurde, sofort auf der Startseite angezeigt.
+- Der Entwurf bleibt auch nach Neuladen lokal sichtbar, solange die zentrale Version nicht geändert wurde.
+- Andere Geräte/iPads sehen weiterhin erst die veröffentlichte content.json.
+- Nach Veröffentlichung einer neuen content.json fällt die lokale Entwurfsansicht automatisch auf den neuen zentralen Stand zurück.
