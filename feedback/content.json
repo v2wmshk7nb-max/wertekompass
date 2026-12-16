@@ -1,0 +1,114 @@
+{
+  "version": "2026-12-16_start",
+  "updated": "2026-12-16T09:00:00+01:00",
+  "sites": {
+    "HSS": {
+      "sections": [
+        {
+          "id": "t1",
+          "title": "Thema 1",
+          "text": "Hier steht später eure erste Rückmeldung.",
+          "emoji": "🛋️",
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "t2",
+          "title": "Thema 2",
+          "text": "Hier steht später eure zweite Rückmeldung.",
+          "emoji": "🏀",
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "t3",
+          "title": "Thema 3",
+          "text": "Hier steht später eure dritte Rückmeldung.",
+          "emoji": "💬",
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "next",
+          "title": "Was passiert mit euren Ergebnissen?",
+          "text": "Wir schauen uns eure Rückmeldungen an. Wir besprechen wichtige Themen mit der SV und den zuständigen Personen. Danach sagen wir euch, was weiter passiert.",
+          "emoji": "➡️",
+          "image": null,
+          "audio": null
+        }
+      ]
+    },
+    "LBS": {
+      "sections": [
+        {
+          "id": "t1",
+          "title": "Thema 1",
+          "text": "Hier steht später eure erste Rückmeldung.",
+          "emoji": "🛋️",
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "t2",
+          "title": "Thema 2",
+          "text": "Hier steht später eure zweite Rückmeldung.",
+          "emoji": "🏀",
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "t3",
+          "title": "Thema 3",
+          "text": "Hier steht später eure dritte Rückmeldung.",
+          "emoji": "💬",
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "next",
+          "title": "Was passiert mit euren Ergebnissen?",
+          "text": "Wir schauen uns eure Rückmeldungen an. Wir besprechen wichtige Themen mit der SV und den zuständigen Personen. Danach sagen wir euch, was weiter passiert.",
+          "emoji": "➡️",
+          "image": null,
+          "audio": null
+        }
+      ]
+    },
+    "BSH": {
+      "sections": [
+        {
+          "id": "t1",
+          "title": "Thema 1",
+          "text": "Hier steht später eure erste Rückmeldung.",
+          "emoji": "🛋️",
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "t2",
+          "title": "Thema 2",
+          "text": "Hier steht später eure zweite Rückmeldung.",
+          "emoji": "🏀",
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "t3",
+          "title": "Thema 3",
+          "text": "Hier steht später eure dritte Rückmeldung.",
+          "emoji": "💬",
+          "image": null,
+          "audio": null
+        },
+        {
+          "id": "next",
+          "title": "Was passiert mit euren Ergebnissen?",
+          "text": "Wir schauen uns eure Rückmeldungen an. Wir besprechen wichtige Themen mit der SV und den zuständigen Personen. Danach sagen wir euch, was weiter passiert.",
+          "emoji": "➡️",
+          "image": null,
+          "audio": null
+        }
+      ]
+    }
+  }
+}

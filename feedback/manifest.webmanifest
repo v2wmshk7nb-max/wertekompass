@@ -1,0 +1,8 @@
+{
+  "name": "Wertekompass – Rückmeldung",
+  "short_name": "Wertekompass",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f0e7",
+  "theme_color": "#f4f0e7"
+}

@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f4f0e7">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Wertekompass – Rückmeldung</title>
+<style>
+:root{
+  --bg:#f4f0e7;--panel:#fffdf8;--ink:#2f2c2a;--muted:#6d665f;
+  --line:#ded6ca;--accent:#6e5f7c;--accentSoft:#eee8f2;
+  --shadow:0 12px 30px rgba(58,48,38,.10)
+}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(180deg,#f7f4ed,#eee8dc);color:var(--ink);overflow:hidden}
+button,input,textarea,select{font:inherit}button{touch-action:manipulation;cursor:pointer}
+.view{display:none;height:100%}.view.active{display:block}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;padding:34px 42px 10px}
+.eyebrow{font-size:14px;font-weight:800;letter-spacing:.12em;color:var(--accent)}
+h1{font-size:clamp(34px,5vw,58px);line-height:1;margin:8px 0 6px}
+.site{color:var(--muted);font-size:18px}.sync{font-size:13px;color:var(--muted);margin-top:5px}
+.gear{width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:#ffffffaa;box-shadow:var(--shadow);font-size:25px}
+.hint{margin:10px 42px 22px;color:var(--muted);font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding:0 42px 42px;height:calc(100% - 205px)}
+.card{position:relative;border:0;border-radius:26px;background:var(--panel);box-shadow:var(--shadow);padding:24px;text-align:left;display:flex;align-items:flex-end;overflow:hidden}
+.card-title{font-size:clamp(24px,3vw,38px);font-weight:800;max-width:76%}
+.icon{position:absolute;right:22px;top:20px;width:100px;height:100px;border-radius:24px;display:grid;place-items:center;background:var(--accentSoft);font-size:48px}
+.eye{position:absolute;right:24px;bottom:22px;font-size:22px;opacity:.72}
+.detail{padding:28px 34px 34px}.back{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:18px;margin-bottom:16px}
+.detail-card{height:calc(100% - 52px);background:var(--panel);border-radius:32px;box-shadow:var(--shadow);padding:28px;display:grid;grid-template-columns:minmax(280px,38%) 1fr;gap:34px}
+.imgwrap{border-radius:26px;background:#ece7df;display:grid;place-items:center;overflow:hidden;min-height:0}
+.imgwrap img{width:100%;height:100%;object-fit:contain;display:none}.placeholder{font-size:64px}
+.content{display:flex;flex-direction:column;min-width:0;padding:12px 6px}.content h2{margin:8px 0 24px;font-size:clamp(34px,4.2vw,56px);line-height:1.04}
+.progress{font-size:clamp(24px,3vw,38px);line-height:1.35;flex:1;overflow:auto;padding-right:8px}
+.sentence{display:block;margin-bottom:14px;opacity:.62}.sentence.current{opacity:1;font-weight:800}
+.controls{display:flex;gap:14px;flex-wrap:wrap;padding-top:14px}
+.primary,.secondary{border-radius:18px;padding:16px 22px;border:1px solid var(--line);font-weight:800;font-size:18px}
+.primary{background:var(--accent);color:white;border-color:transparent}.secondary{background:white;color:var(--ink)}
+.admin{position:fixed;inset:0;background:#201d1a70;padding:22px;overflow:auto}.panel{max-width:1000px;margin:auto;background:#fffdf8;border-radius:28px;padding:26px;box-shadow:var(--shadow)}
+.ahead{display:flex;justify-content:space-between;align-items:flex-start}.ahead h2{margin:6px 0 18px;font-size:34px}.close{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:white;font-size:22px}
+.field{display:flex;flex-direction:column;gap:8px;margin:14px 0;font-weight:700}.field input,.field textarea,.field select,select{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:white}
+.field textarea{min-height:110px;resize:vertical;font-weight:500}.asection{border:1px solid var(--line);border-radius:20px;padding:18px;margin:18px 0;background:#fbf8f2}.asection h3{margin:0 0 12px;font-size:23px}
+.files{display:grid;grid-template-columns:1fr 1fr;gap:14px}.note{font-size:13px;color:var(--muted);font-weight:500;line-height:1.35}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.status{min-height:24px;color:var(--muted);font-weight:700}
+.banner{padding:12px 14px;border-radius:14px;background:#f0ebf4;color:#4f4358;font-size:14px;line-height:1.4;margin:8px 0 16px}
+@media(max-width:800px){.topbar{padding:22px 22px 8px}.hint{margin:6px 22px 16px}.grid{padding:0 22px 22px;gap:14px}.detail{padding:18px}.detail-card{grid-template-columns:1fr;grid-template-rows:34% 1fr;gap:18px;padding:18px}.icon{width:80px;height:80px;font-size:38px}.files{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section id="home" class="view active">
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">WERTEKOMPASS</div>
+      <h1>Das habt ihr gesagt</h1>
+      <div id="siteLabel" class="site"></div>
+      <div id="syncLabel" class="sync"></div>
+    </div>
+    <button id="gear" class="gear" aria-label="Admin">⚙️</button>
+  </header>
+  <p class="hint">Tippe auf ein Thema.</p>
+  <div id="grid" class="grid"></div>
+</section>
+
+<section id="detail" class="view detail">
+  <button id="back" class="back">← Zurück</button>
+  <div class="detail-card">
+    <div class="imgwrap">
+      <img id="image" alt="">
+      <div id="placeholder" class="placeholder">💬</div>
+    </div>
+    <div class="content">
+      <div id="detailSite" class="eyebrow"></div>
+      <h2 id="title"></h2>
+      <div id="progress" class="progress" aria-live="polite"></div>
+      <div class="controls">
+        <button id="again" class="primary">🔊 Nochmal anhören</button>
+        <button id="homeBtn" class="secondary">⌂ Startseite</button>
+      </div>
+    </div>
+  </div>
+  <audio id="audio" preload="metadata"></audio>
+</section>
+
+<section id="admin" class="view admin">
+  <div class="panel">
+    <div class="ahead">
+      <div><div class="eyebrow">ADMIN</div><h2>Inhalte verwalten</h2></div>
+      <button id="close" class="close">✕</button>
+    </div>
+
+    <div class="banner">
+      Die App lädt veröffentlichte Inhalte zentral aus <b>content.json</b>.
+      Hier kannst Du am PC einen neuen Stand vorbereiten, testen und anschließend eine neue
+      <b>content.json</b> herunterladen. Nach dem Hochladen in das GitHub-Repository aktualisieren
+      sich die iPads beim nächsten Online-Start automatisch.
+    </div>
+
+    <label class="field">
+      <span>Standort auf diesem Gerät</span>
+      <select id="siteSelect"><option>HSS</option><option>LBS</option><option>BSH</option></select>
+    </label>
+
+    <div id="adminSections"></div>
+
+    <div class="actions">
+      <button id="preview" class="primary">Vorschau</button>
+      <button id="downloadJson" class="secondary">content.json herunterladen</button>
+      <button id="syncNow" class="secondary">Jetzt zentral aktualisieren</button>
+      <button id="resetEyes" class="secondary">Augen zurücksetzen</button>
+    </div>
+    <p id="status" class="status"></p>
+  </div>
+</section>
+
+<script>
+(()=>{
+const CONTENT_URL='content.json';
+const ACTIVE_SITE_KEY='wkSiteSyncV1';
+const CACHE_DB='wkFeedbackCentralDB';
+const DB_VERSION=1;
+const STORE='state';
+const CENTRAL_KEY='centralContent';
+const DRAFT_KEY='editorDraft';
+const SITES=['HSS','LBS','BSH'];
+
+let central=null;
+let draft=null;
+let site=localStorage.getItem(ACTIVE_SITE_KEY)||'HSS';
+let viewed=[];
+let cur=null;
+let idleTimer=null;
+let taps=[];
+let sentenceTimers=[];
+let dbPromise=null;
+let usingPreview=false;
+
+const $=id=>document.getElementById(id);
+const views=['home','detail','admin'];
+
+init();
+
+async function init(){
+  registerSW();
+  central=await loadCentralContent();
+  if(!central) central=defaultContent();
+  renderHome();
+  wire();
+}
+
+function wire(){
+  $('back').onclick=renderHome;
+  $('homeBtn').onclick=renderHome;
+  $('again').onclick=()=>cur&&play(cur);
+  $('close').onclick=renderHome;
+  $('preview').onclick=previewDraft;
+  $('downloadJson').onclick=downloadCentralJson;
+  $('syncNow').onclick=syncNow;
+  $('resetEyes').onclick=()=>{clearViewedSession();renderHome()};
+  $('siteSelect').onchange=e=>{
+    site=e.target.value;
+    localStorage.setItem(ACTIVE_SITE_KEY,site);
+    viewed=[];
+    renderAdmin();
+  };
+  $('gear').onclick=()=>{
+    const now=Date.now();
+    taps=taps.filter(t=>now-t<1400);
+    taps.push(now);
+    if(taps.length>=3){taps=[];openAdmin()}
+  };
+  ['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,resetIdle,{passive:true}));
+}
+
+function defaultContent(){
+  const mkSite=()=>({sections:[
+    {id:'t1',title:'Thema 1',text:'Hier steht später eure erste Rückmeldung.',emoji:'🛋️',image:null,audio:null},
+    {id:'t2',title:'Thema 2',text:'Hier steht später eure zweite Rückmeldung.',emoji:'🏀',image:null,audio:null},
+    {id:'t3',title:'Thema 3',text:'Hier steht später eure dritte Rückmeldung.',emoji:'💬',image:null,audio:null},
+    {id:'next',title:'Was passiert mit euren Ergebnissen?',text:'Wir schauen uns eure Rückmeldungen an. Wir besprechen wichtige Themen mit der SV und den zuständigen Personen. Danach sagen wir euch, was weiter passiert.',emoji:'➡️',image:null,audio:null}
+  ]});
+  return {version:'start',updated:new Date().toISOString(),sites:{HSS:mkSite(),LBS:mkSite(),BSH:mkSite()}};
+}
+
+async function loadCentralContent(){
+  let cached=await idbGet(CENTRAL_KEY);
+  try{
+    const r=await fetch(CONTENT_URL+'?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const fresh=await r.json();
+    validateContent(fresh);
+    await idbPut(CENTRAL_KEY,fresh);
+    return fresh;
+  }catch(err){
+    console.warn('Zentrale Aktualisierung nicht verfügbar – nutze Cache.',err);
+    return cached||null;
+  }
+}
+
+async function syncNow(){
+  $('status').textContent='Prüfe zentrale Inhalte …';
+  const before=central?.version;
+  central=await loadCentralContent()||central;
+  usingPreview=false;
+  const changed=before!==central?.version;
+  $('status').textContent=changed?'Neue zentrale Inhalte geladen.':'Zentraler Stand ist aktuell.';
+  renderAdmin();
+}
+
+function validateContent(x){
+  if(!x||!x.sites) throw new Error('Ungültige content.json');
+  for(const s of SITES){
+    if(!Array.isArray(x.sites?.[s]?.sections)||x.sites[s].sections.length!==4) throw new Error('Standort '+s+' fehlt oder ist unvollständig.');
+  }
+}
+
+function activeData(){
+  return (usingPreview?draft:central)?.sites?.[site] || central?.sites?.[site];
+}
+
+function renderHome(){
+  show('home');
+  $('siteLabel').textContent=site;
+  const source=usingPreview?'Vorschau – noch nicht veröffentlicht':('Stand: '+(central?.version||'unbekannt'));
+  $('syncLabel').textContent=source;
+  $('grid').innerHTML='';
+  activeData().sections.forEach(s=>{
+    const b=document.createElement('button');
+    b.className='card';
+    b.innerHTML=`<div class="icon">${esc(s.emoji||'●')}</div><div class="card-title">${esc(s.title)}</div>${viewed.includes(s.id)?'<div class="eye" aria-label="vollständig angehört">👁️</div>':''}`;
+    b.onclick=()=>openSection(s);
+    $('grid').appendChild(b);
+  });
+}
+
+async function openSection(s){
+  cur=s;show('detail');
+  $('detailSite').textContent=site;
+  $('title').textContent=s.title;
+  setImage(s);
+  setAudio(s);
+  await play(s);
+}
+
+function setImage(s){
+  if(s.image){
+    $('image').src=s.image;
+    $('image').style.display='block';
+    $('placeholder').style.display='none';
+  }else{
+    $('image').removeAttribute('src');
+    $('image').style.display='none';
+    $('placeholder').style.display='block';
+    $('placeholder').textContent=s.emoji||'💬';
+  }
+}
+
+function setAudio(s){
+  $('audio').pause();
+  $('audio').removeAttribute('src');
+  $('audio').onended=null;
+  if(s.audio){$('audio').src=s.audio;$('audio').load()}
+}
+
+function splitText(t){
+  return ((t||'').trim().match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[]).map(x=>x.trim()).filter(Boolean);
+}
+function clearTimers(){sentenceTimers.forEach(clearTimeout);sentenceTimers=[]}
+
+function addSentence(arr,i){
+  document.querySelectorAll('.sentence.current').forEach(n=>n.classList.remove('current'));
+  const sp=document.createElement('span');
+  sp.className='sentence current';
+  sp.textContent=arr[i];
+  $('progress').appendChild(sp);
+  sp.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+
+async function play(s){
+  clearTimers();
+  $('progress').innerHTML='';
+  const arr=splitText(s.text);
+  if(!arr.length)return;
+  addSentence(arr,0);
+
+  const finishWithoutAudio=()=>{
+    markViewed(s.id);
+    resetIdle();
+  };
+
+  if(!$('audio').src){
+    let delay=0;
+    for(let i=1;i<arr.length;i++){
+      delay+=Math.max(1400,arr[i-1].length*45);
+      sentenceTimers.push(setTimeout(()=>addSentence(arr,i),delay));
+    }
+    const finalDelay=delay+Math.max(1400,(arr[arr.length-1]?.length||20)*45);
+    sentenceTimers.push(setTimeout(finishWithoutAudio,finalDelay));
+    clearTimeout(idleTimer);
+    return;
+  }
+
+  try{
+    $('audio').currentTime=0;
+    clearTimeout(idleTimer);
+    await $('audio').play();
+  }catch(err){
+    console.warn('Audio konnte nicht automatisch gestartet werden.',err);
+    resetIdle();
+    return;
+  }
+
+  $('audio').onended=()=>{
+    markViewed(s.id);
+    resetIdle();
+  };
+
+  const schedule=()=>{
+    clearTimers();
+    $('progress').innerHTML='';
+    addSentence(arr,0);
+    const dur=isFinite($('audio').duration)&&$('audio').duration>0?$('audio').duration:Math.max(4,s.text.length/13);
+    const weights=arr.map(x=>Math.max(8,x.length));
+    const total=weights.reduce((a,b)=>a+b,0);
+    let elapsed=0;
+    for(let i=1;i<arr.length;i++){
+      elapsed+=dur*(weights[i-1]/total);
+      sentenceTimers.push(setTimeout(()=>addSentence(arr,i),Math.max(250,elapsed*1000)));
+    }
+  };
+  if(isFinite($('audio').duration)&&$('audio').duration>0)schedule();
+  else $('audio').addEventListener('loadedmetadata',schedule,{once:true});
+}
+
+function markViewed(id){
+  if(!viewed.includes(id))viewed.push(id);
+  renderEyeStateLater();
+}
+function renderEyeStateLater(){}
+
+function clearViewedSession(){viewed=[]}
+
+function resetIdle(){
+  clearTimeout(idleTimer);
+  idleTimer=setTimeout(()=>{
+    if($('admin').classList.contains('active'))return;
+    if(!$('audio').paused&&!$('audio').ended){resetIdle();return}
+    clearViewedSession();
+    renderHome();
+  },20000);
+}
+
+function show(id){
+  views.forEach(v=>$(v).classList.toggle('active',v===id));
+  resetIdle();
+}
+
+async function openAdmin(){
+  draft=await idbGet(DRAFT_KEY);
+  if(!draft||draft.baseVersion!==central.version){
+    draft=structuredClone(central);
+    draft.baseVersion=central.version;
+  }
+  renderAdmin();
+}
+
+function renderAdmin(){
+  show('admin');
+  $('siteSelect').value=site;
+  $('adminSections').innerHTML='';
+  const data=draft.sites[site];
+  data.sections.forEach((s,i)=>{
+    const d=document.createElement('div');
+    d.className='asection';d.dataset.id=s.id;
+    d.innerHTML=`
+      <h3>${s.id==='next'?'Was passiert mit euren Ergebnissen?':'Oberthema '+(i+1)}</h3>
+      <label class="field"><span>Überschrift</span><input class="ti" value="${attr(s.title)}"></label>
+      <label class="field"><span>Text in einfacher Sprache</span><textarea class="tx">${esc(s.text)}</textarea></label>
+      <label class="field"><span>Symbol</span><input class="em" value="${attr(s.emoji||'')}"></label>
+      <div class="files">
+        <label class="field"><span>Bild / Piktogramm</span><input class="im" type="file" accept="image/*"><span class="note">${s.image?'Bild ist hinterlegt.':'Noch kein Bild.'}</span></label>
+        <label class="field"><span>MP3-Datei</span><input class="au" type="file" accept="audio/*"><span class="note">${s.audio?'Audio ist hinterlegt.':'Noch kein Audio.'}</span></label>
+      </div>`;
+    $('adminSections').appendChild(d);
+  });
+  $('status').textContent=usingPreview?'Vorschau aktiv. Änderungen sind noch nicht veröffentlicht.':'';
+}
+
+async function collectDraftFromForm(){
+  for(const d of document.querySelectorAll('.asection')){
+    const s=draft.sites[site].sections.find(x=>x.id===d.dataset.id);
+    s.title=d.querySelector('.ti').value.trim()||s.title;
+    s.text=d.querySelector('.tx').value.trim();
+    s.emoji=d.querySelector('.em').value.trim()||'●';
+    const im=d.querySelector('.im').files[0];
+    const au=d.querySelector('.au').files[0];
+    if(im)s.image=await fileToDataURL(im);
+    if(au)s.audio=await fileToDataURL(au);
+  }
+  draft.updated=new Date().toISOString();
+  await idbPut(DRAFT_KEY,draft);
+}
+
+async function previewDraft(){
+  await collectDraftFromForm();
+  usingPreview=true;
+  renderHome();
+}
+
+async function downloadCentralJson(){
+  await collectDraftFromForm();
+  const version=prompt('Versionsname für dieses Update:',new Date().toISOString().slice(0,16).replace('T','_').replace(':','-'));
+  if(version===null)return;
+  draft.version=(version||new Date().toISOString());
+  draft.updated=new Date().toISOString();
+  delete draft.baseVersion;
+  const blob=new Blob([JSON.stringify(draft,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='content.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  $('status').textContent='content.json wurde erstellt. Diese Datei im GitHub-Repository ersetzen.';
+}
+
+function fileToDataURL(file){
+  return new Promise((resolve,reject)=>{
+    const r=new FileReader();
+    r.onload=()=>resolve(r.result);
+    r.onerror=()=>reject(r.error);
+    r.readAsDataURL(file);
+  });
+}
+
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function attr(s=''){return esc(s)}
+
+function registerSW(){
+  if('serviceWorker'in navigator){
+    navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Service Worker:',e));
+  }
+}
+
+// IndexedDB
+function openDB(){
+  if(dbPromise)return dbPromise;
+  dbPromise=new Promise((res,rej)=>{
+    const r=indexedDB.open(CACHE_DB,DB_VERSION);
+    r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE)};
+    r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);
+  });
+  return dbPromise;
+}
+async function idbPut(k,v){
+  const db=await openDB();
+  return new Promise((res,rej)=>{
+    const tx=db.transaction(STORE,'readwrite');
+    tx.objectStore(STORE).put(v,k);
+    tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);
+  });
+}
+async function idbGet(k){
+  const db=await openDB();
+  return new Promise((res,rej)=>{
+    const tx=db.transaction(STORE,'readonly');
+    const r=tx.objectStore(STORE).get(k);
+    r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);
+  });
+}
+})();
+</script>
+</body>
+</html>
