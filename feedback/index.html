@@ -92,7 +92,7 @@ h1{font-size:clamp(34px,5vw,58px);line-height:1;margin:8px 0 6px}
 
     <div class="banner">
       Die App lädt veröffentlichte Inhalte zentral aus <b>content.json</b>.
-      Hier kannst Du am PC einen neuen Stand vorbereiten, testen und anschließend eine neue
+      Deine Eingaben werden auf diesem Gerät automatisch als Entwurf gespeichert. Du kannst einen neuen Stand vorbereiten, testen und anschließend eine neue
       <b>content.json</b> herunterladen. Nach dem Hochladen in das GitHub-Repository aktualisieren
       sich die iPads beim nächsten Online-Start automatisch.
     </div>
@@ -105,7 +105,8 @@ h1{font-size:clamp(34px,5vw,58px);line-height:1;margin:8px 0 6px}
     <div id="adminSections"></div>
 
     <div class="actions">
-      <button id="preview" class="primary">Vorschau</button>
+      <button id="saveDraft" class="primary">Entwurf speichern</button>
+      <button id="preview" class="secondary">Vorschau</button>
       <button id="downloadJson" class="secondary">content.json herunterladen</button>
       <button id="syncNow" class="secondary">Jetzt zentral aktualisieren</button>
       <button id="resetEyes" class="secondary">Augen zurücksetzen</button>
@@ -153,7 +154,8 @@ function wire(){
   $('back').onclick=renderHome;
   $('homeBtn').onclick=renderHome;
   $('again').onclick=()=>cur&&play(cur);
-  $('close').onclick=renderHome;
+  $('close').onclick=async()=>{await saveDraft(false);renderHome();};
+  $('saveDraft').onclick=saveDraft;
   $('preview').onclick=previewDraft;
   $('downloadJson').onclick=downloadCentralJson;
   $('syncNow').onclick=syncNow;
@@ -384,7 +386,10 @@ function renderAdmin(){
       </div>`;
     $('adminSections').appendChild(d);
   });
-  $('status').textContent=usingPreview?'Vorschau aktiv. Änderungen sind noch nicht veröffentlicht.':'';
+  $('status').textContent=usingPreview?'Vorschau aktiv. Änderungen sind noch nicht veröffentlicht.':'Entwurf wird automatisch auf diesem Gerät gespeichert.';
+  document.querySelectorAll('.asection input, .asection textarea').forEach(el=>{
+    el.addEventListener('change',()=>saveDraft(false));
+  });
 }
 
 async function collectDraftFromForm(){
@@ -402,14 +407,19 @@ async function collectDraftFromForm(){
   await idbPut(DRAFT_KEY,draft);
 }
 
-async function previewDraft(){
+async function saveDraft(showMessage=true){
   await collectDraftFromForm();
+  if(showMessage) $('status').textContent='Entwurf gespeichert. Noch nicht veröffentlicht.';
+}
+
+async function previewDraft(){
+  await saveDraft(false);
   usingPreview=true;
   renderHome();
 }
 
 async function downloadCentralJson(){
-  await collectDraftFromForm();
+  await saveDraft(false);
   const version=prompt('Versionsname für dieses Update:',new Date().toISOString().slice(0,16).replace('T','_').replace(':','-'));
   if(version===null)return;
   draft.version=(version||new Date().toISOString());

@@ -35,3 +35,11 @@ DATEIEN FÜR GITHUB PAGES
 - manifest.webmanifest
 
 Repo: `wertekompass` (bestehendes GitHub-Pages-Projekt)
+
+
+KORREKTUR V4
+- Änderungen im Admin-Bereich werden automatisch lokal als Entwurf gespeichert.
+- Zusätzlich gibt es den Button „Entwurf speichern“.
+- Beim Schließen des Admin-Bereichs wird der Entwurf automatisch gespeichert.
+- Ein gespeicherter Entwurf ist noch NICHT veröffentlicht.
+- Veröffentlicht wird weiterhin durch „content.json herunterladen“ und Ersetzen der Datei im GitHub-Ordner feedback.

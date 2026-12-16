@@ -1,4 +1,4 @@
-const CACHE='wertekompass-feedback-core-v1';
+const CACHE='wertekompass-feedback-core-v4';
 const CORE=['./','./index.html','./manifest.webmanifest'];
 
 self.addEventListener('install',event=>{
